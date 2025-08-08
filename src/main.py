@@ -8,6 +8,7 @@ from subscription_manager import SubscriptionManager
 import threading
 import shlex
 
+
 def run_scheduler(scheduler):
     scheduler.start()
 
