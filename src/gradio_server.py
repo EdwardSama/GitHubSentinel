@@ -43,6 +43,8 @@ def generate_hn_hour_topic(model_type, model_name):
     report_generator = ReportGenerator(llm, config.report_types)  # 创建报告生成器实例
 
     markdown_file_path = hacker_news_client.export_top_stories()
+    if not markdown_file_path:
+        return '获取数据失败,展示示例文件', 'E:/Projects/GitHubSentinel/daily_progress/ollama_ollama/2025-08-22_to_2025-08-23.md'
     report, report_file_path = report_generator.generate_hn_topic_report(markdown_file_path)
 
     return report, report_file_path  # 返回报告内容和报告文件路径
@@ -51,7 +53,7 @@ def generate_hn_hour_topic(model_type, model_name):
 # 定义一个回调函数，用于根据 Radio 组件的选择返回不同的 Dropdown 选项
 def update_model_list(model_type):
     if model_type == "openai":
-        return gr.Dropdown(choices=["gpt-4o", "gpt-4o-mini", "gpt-3.5-turbo"], label="选择模型")
+        return gr.Dropdown(choices=["deepseek-chat"], label="选择模型")
     elif model_type == "ollama":
         return gr.Dropdown(choices=["llama3.1", "gemma2:2b", "qwen2:7b"], label="选择模型")
 
@@ -66,7 +68,7 @@ with gr.Blocks(title="GitHubSentinel") as demo:
         model_type = gr.Radio(["openai", "ollama"], label="模型类型", info="使用 OpenAI GPT API 或 Ollama 私有化模型服务")
 
         # 创建 Dropdown 组件
-        model_name = gr.Dropdown(choices=["gpt-4o", "gpt-4o-mini", "gpt-3.5-turbo"], label="选择模型")
+        model_name = gr.Dropdown(choices=["deepseek-chat"], label="选择模型")
 
         # 创建订阅列表的 Dropdown 组件
         subscription_list = gr.Dropdown(subscription_manager.list_subscriptions(), label="订阅列表", info="已订阅GitHub项目")
@@ -95,7 +97,7 @@ with gr.Blocks(title="GitHubSentinel") as demo:
         model_type = gr.Radio(["openai", "ollama"], label="模型类型", info="使用 OpenAI GPT API 或 Ollama 私有化模型服务")
 
         # 创建 Dropdown 组件
-        model_name = gr.Dropdown(choices=["gpt-4o", "gpt-4o-mini", "gpt-3.5-turbo"], label="选择模型")
+        model_name = gr.Dropdown(choices=["deepseek-chat"], label="选择模型")
 
         # 使用 radio 组件的值来更新 dropdown 组件的选项
         model_type.change(fn=update_model_list, inputs=model_type, outputs=model_name)
@@ -116,3 +118,4 @@ if __name__ == "__main__":
     demo.launch(share=True, server_name="0.0.0.0")  # 启动界面并设置为公共可访问
     # 可选带有用户认证的启动方式
     # demo.launch(share=True, server_name="0.0.0.0", auth=("django", "1234"))
+    # generate_hn_hour_topic("openai", "deepseek-chat")

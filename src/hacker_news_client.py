@@ -3,19 +3,28 @@ from bs4 import BeautifulSoup  # 导入BeautifulSoup库用于解析HTML内容
 from datetime import datetime  # 导入datetime模块用于获取日期和时间
 import os  # 导入os模块用于文件和目录操作
 from logger import LOG  # 导入日志模块
+import socks # 安装pysocks
+import socket
+
 
 class HackerNewsClient:
     def __init__(self):
-        self.url = 'https://news.ycombinator.com/'  # Hacker News的URL
+        self.url = 'https://news.ycombinator.com/'
+        self.original_socket = socket.socket # Hacker News的URL
 
     def fetch_top_stories(self):
+        # 设置代理时替换socket
+        socks.set_default_proxy(socks.SOCKS5, "127.0.0.1", 1080)
+        socket.socket = socks.socksocket  # ‌:ml-citation{ref="2" data="citationList"}
         LOG.debug("准备获取Hacker News的热门新闻。")
         try:
-            response = requests.get(self.url, timeout=10)
+            response = requests.get(self.url)
             response.raise_for_status()  # 检查请求是否成功
-            top_stories = self.parse_stories(response.text)  # 解析新闻数据
+            top_stories = self.parse_stories(response.text)
+            socket.socket = self.original_socket
             return top_stories
         except Exception as e:
+            socket.socket = self.original_socket
             LOG.error(f"获取Hacker News的热门新闻失败：{str(e)}")
             return []
 
